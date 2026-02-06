@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blood Bank Connect</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial; background: #f4f4f4; text-align: center; padding: 20px; }
+        .card { background: white; padding: 20px; margin: 15px auto; width: 350px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-top: 5px solid #d32f2f; }
+        input, select { width: 90%; padding: 10px; margin: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { width: 95%; padding: 12px; background: #d32f2f; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #result { margin-top: 15px; text-align: left; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1 style="color:#d32f2f;">🩸 Blood Bank System</h1>
+    
+    <div class="card">
+        <h3>Register Donor</h3>
+        <input id="dname" placeholder="Full Name">
+        <input id="dmobile" placeholder="Mobile Number">
+        <input id="dcity" placeholder="City (e.g. noida)">
+        <input id="dblood" placeholder="Blood Group (e.g. A+)">
+        <button onclick="addDonor()">Save Donor</button>
+    </div>
+
+    <div class="card">
+        <h3>Search Donor</h3>
+        <input id="scity" placeholder="Enter City">
+        <input id="sblood" placeholder="Enter Blood Group">
+        <button onclick="search()">Search Now</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function addDonor() {
+            const data = {
+                name: document.getElementById('dname').value,
+                mobile: document.getElementById('dmobile').value,
+                city: document.getElementById('dcity').value,
+                blood_group: document.getElementById('dblood').value
+            };
+            fetch("/add-donor", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            }).then(r => r.json()).then(res => {
+                alert("✅ Donor Saved!");
+                location.reload();
+            }).catch(e => alert("❌ Save Failed"));
+        }
+
+        function search() {
+            const city = document.getElementById('scity').value;
+            const blood = document.getElementById('sblood').value;
+            const resDiv = document.getElementById('result');
+            
+            // encodeURIComponent use karein taaki '+' sign URL mein sahi se jaye
+            fetch(`/search?city=${encodeURIComponent(city)}&blood=${encodeURIComponent(blood)}`)
+            .then(r => r.json()).then(data => {
+                if (data.total > 0) {
+                    let html = "<b>Results:</b><br>";
+                    data.donors.forEach(d => {
+                        html += `👤 ${d.name} - <a href="tel:${d.mobile}">📞 ${d.mobile}</a><br>`;
+                    });
+                    resDiv.innerHTML = html;
+                } else {
+                    resDiv.innerHTML = "❌ No donors found.";
+                }
+            }).catch(e => alert("❌ Search Failed"));
+        }
+    </script>
+</body>
+</html>
